@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: github_postgres
+    environment:
+      POSTGRES_DB: github_db
+      POSTGRES_USER: agente
+      POSTGRES_PASSWORD: agente123
+    ports:
+      - "5441:5432"
+    volumes:
+      - github_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+
+volumes:
+  github_data:

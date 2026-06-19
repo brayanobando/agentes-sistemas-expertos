@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Mi Perfil — Monitor de Empleos Tech</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"/>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-dark bg-dark border-bottom border-secondary px-3">
+  <a class="navbar-brand fw-bold text-info" href="/">
+    <i class="bi bi-search-heart-fill me-2"></i>Monitor de Empleos Tech
+  </a>
+  <div class="d-flex align-items-center gap-2">
+    <a href="/mis-ofertas" class="btn btn-sm btn-outline-info">
+      <i class="bi bi-star me-1"></i>Mis Recomendaciones
+    </a>
+    <a href="/" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-briefcase me-1"></i>Empleos
+    </a>
+    <div class="dropdown">
+      <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+        {% if perfil.foto_url %}
+          <img src="{{ perfil.foto_url }}" width="20" height="20" class="rounded-circle me-1"/>
+        {% else %}
+          <i class="bi bi-person-circle me-1"></i>
+        {% endif %}
+        {{ perfil.nombre }}
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark">
+        <li><a class="dropdown-item active" href="/perfil"><i class="bi bi-person me-2"></i>Mi Perfil</a></li>
+        <li><a class="dropdown-item" href="/mis-ofertas"><i class="bi bi-star me-2"></i>Recomendaciones</a></li>
+        <li><hr class="dropdown-divider"/></li>
+        <li><a class="dropdown-item text-danger" href="/auth/logout"><i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-4">
+
+  <!-- Encabezado perfil -->
+  <div class="row mb-4">
+    <div class="col">
+      <div class="card bg-dark border-secondary">
+        <div class="card-body d-flex align-items-center gap-3 p-3">
+          {% if perfil.foto_url %}
+            <img src="{{ perfil.foto_url }}" width="64" height="64" class="rounded-circle border border-info"/>
+          {% else %}
+            <div class="bg-info rounded-circle d-flex align-items-center justify-content-center"
+                 style="width:64px;height:64px;font-size:1.8rem;color:#111">
+              {{ perfil.nombre[0] | upper }}{{ perfil.apellido[0] | upper if perfil.apellido else '' }}
+            </div>
+          {% endif %}
+          <div>
+            <h4 class="text-white mb-0 fw-bold">{{ perfil.nombre }} {{ perfil.apellido }}</h4>
+            <p class="text-muted mb-0 small">{{ perfil.email }}</p>
+            {% if perfil.ciudad %}
+            <span class="badge bg-secondary"><i class="bi bi-geo-alt me-1"></i>{{ perfil.ciudad }}{% if perfil.pais %}, {{ perfil.pais }}{% endif %}</span>
+            {% endif %}
+          </div>
+          <div class="ms-auto">
+            {% if perfil.embedding %}
+              <span class="badge bg-success"><i class="bi bi-cpu me-1"></i>Perfil vectorizado</span>
+            {% else %}
+              <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-triangle me-1"></i>Sin vectorizar</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if exito %}
+  <div class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle me-2"></i>{{ exito }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endif %}
+
+  {% if error %}
+  <div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-circle me-2"></i>{{ error }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endif %}
+
+  <!-- Tabs -->
+  <ul class="nav nav-tabs border-secondary mb-4" id="perfilTabs">
+    <li class="nav-item">
+      <a class="nav-link {% if tab == 'datos' or not tab %}active{% endif %}" href="/perfil?tab=datos">
+        <i class="bi bi-person me-1"></i>Datos Personales
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if tab == 'estudios' %}active{% endif %}" href="/perfil?tab=estudios">
+        <i class="bi bi-mortarboard me-1"></i>Estudios
+        {% if estudios %}<span class="badge bg-info text-dark ms-1">{{ estudios | length }}</span>{% endif %}
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if tab == 'experiencia' %}active{% endif %}" href="/perfil?tab=experiencia">
+        <i class="bi bi-briefcase me-1"></i>Experiencia Laboral
+        {% if experiencia %}<span class="badge bg-info text-dark ms-1">{{ experiencia | length }}</span>{% endif %}
+      </a>
+    </li>
+  </ul>
+
+  <!-- ===== TAB: DATOS PERSONALES ===== -->
+  {% if tab == 'datos' or not tab %}
+  <div class="card bg-dark border-secondary">
+    <div class="card-header border-secondary">
+      <h6 class="mb-0 text-info fw-bold"><i class="bi bi-person-lines-fill me-2"></i>Información Personal</h6>
+    </div>
+    <div class="card-body">
+      <form method="post" action="/perfil/actualizar">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Nombre *</label>
+            <input type="text" name="nombre" class="form-control" value="{{ perfil.nombre or '' }}" required/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Apellido *</label>
+            <input type="text" name="apellido" class="form-control" value="{{ perfil.apellido or '' }}" required/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Teléfono</label>
+            <input type="text" name="telefono" class="form-control" value="{{ perfil.telefono or '' }}" placeholder="+57 300 000 0000"/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Ciudad</label>
+            <input type="text" name="ciudad" class="form-control" value="{{ perfil.ciudad or '' }}" placeholder="Bogotá"/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">País</label>
+            <input type="text" name="pais" class="form-control" value="{{ perfil.pais or 'Colombia' }}"/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Ubicación completa</label>
+            <input type="text" name="ubicacion" class="form-control" value="{{ perfil.ubicacion or '' }}" placeholder="Bogotá, Colombia"/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">LinkedIn</label>
+            <input type="url" name="linkedin" class="form-control" value="{{ perfil.linkedin or '' }}" placeholder="https://linkedin.com/in/tu-perfil"/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">GitHub</label>
+            <input type="url" name="github" class="form-control" value="{{ perfil.github or '' }}" placeholder="https://github.com/tu-usuario"/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Portfolio / Web personal</label>
+            <input type="url" name="portfolio" class="form-control" value="{{ perfil.portfolio or '' }}" placeholder="https://tuportfolio.com"/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Disponibilidad</label>
+            <select name="disponibilidad" class="form-select">
+              <option value="Inmediata" {% if perfil.disponibilidad == 'Inmediata' %}selected{% endif %}>Inmediata</option>
+              <option value="2 semanas" {% if perfil.disponibilidad == '2 semanas' %}selected{% endif %}>2 semanas</option>
+              <option value="1 mes" {% if perfil.disponibilidad == '1 mes' %}selected{% endif %}>1 mes</option>
+              <option value="3 meses" {% if perfil.disponibilidad == '3 meses' %}selected{% endif %}>3 meses</option>
+              <option value="No disponible" {% if perfil.disponibilidad == 'No disponible' %}selected{% endif %}>No disponible</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Modalidad preferida</label>
+            <select name="modalidad_preferida" class="form-select">
+              <option value="remoto" {% if perfil.modalidad_preferida == 'remoto' %}selected{% endif %}>Remoto</option>
+              <option value="hibrido" {% if perfil.modalidad_preferida == 'hibrido' %}selected{% endif %}>Híbrido</option>
+              <option value="presencial" {% if perfil.modalidad_preferida == 'presencial' %}selected{% endif %}>Presencial</option>
+              <option value="cualquiera" {% if perfil.modalidad_preferida == 'cualquiera' %}selected{% endif %}>Cualquiera</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold">Salario mínimo esperado</label>
+            <input type="number" name="salario_esperado_min" class="form-control"
+                   value="{{ perfil.salario_esperado_min or '' }}" placeholder="1000"/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold">Salario máximo esperado</label>
+            <input type="number" name="salario_esperado_max" class="form-control"
+                   value="{{ perfil.salario_esperado_max or '' }}" placeholder="3000"/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold">Moneda</label>
+            <select name="moneda" class="form-select">
+              <option value="USD" {% if perfil.moneda == 'USD' %}selected{% endif %}>USD</option>
+              <option value="COP" {% if perfil.moneda == 'COP' %}selected{% endif %}>COP</option>
+              <option value="EUR" {% if perfil.moneda == 'EUR' %}selected{% endif %}>EUR</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-bold">Sobre mí / Resumen profesional</label>
+            <textarea name="sobre_mi" class="form-control" rows="4"
+                      placeholder="Describe tu experiencia, especialidades y objetivos profesionales...">{{ perfil.sobre_mi or '' }}</textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Habilidades técnicas <span class="text-muted">(separadas por coma)</span></label>
+            <input type="text" name="habilidades" class="form-control"
+                   value="{{ perfil.habilidades | join(', ') if perfil.habilidades else '' }}"
+                   placeholder="Python, React, PostgreSQL, Docker..."/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Idiomas <span class="text-muted">(separados por coma)</span></label>
+            <input type="text" name="idiomas" class="form-control"
+                   value="{{ perfil.idiomas | join(', ') if perfil.idiomas else '' }}"
+                   placeholder="Español, Inglés B2, Portugués A1..."/>
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-info text-dark fw-bold px-4">
+              <i class="bi bi-save me-2"></i>Guardar cambios
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ===== TAB: ESTUDIOS ===== -->
+  {% if tab == 'estudios' %}
+  <div class="row g-3">
+
+    <!-- Formulario agregar estudio -->
+    <div class="col-lg-5">
+      <div class="card bg-dark border-secondary">
+        <div class="card-header border-secondary">
+          <h6 class="mb-0 text-info fw-bold"><i class="bi bi-plus-circle me-2"></i>Agregar Estudio</h6>
+        </div>
+        <div class="card-body">
+          <form method="post" action="/perfil/estudios/agregar">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Título / Carrera *</label>
+              <input type="text" name="titulo" class="form-control" required
+                     placeholder="Ingeniería en Sistemas"/>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Institución</label>
+              <input type="text" name="institucion" class="form-control"
+                     placeholder="Universidad Nacional"/>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Área de conocimiento</label>
+              <input type="text" name="area" class="form-control"
+                     placeholder="Ciencias de la Computación"/>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Nivel</label>
+              <select name="nivel" class="form-select">
+                <option value="">Seleccionar...</option>
+                <option value="Bachiller">Bachiller</option>
+                <option value="Técnico">Técnico</option>
+                <option value="Tecnólogo">Tecnólogo</option>
+                <option value="Pregrado">Pregrado</option>
+                <option value="Especialización">Especialización</option>
+                <option value="Maestría">Maestría</option>
+                <option value="Doctorado">Doctorado</option>
+                <option value="Certificación">Certificación / Curso</option>
+              </select>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col">
+                <label class="form-label small fw-bold">Año inicio</label>
+                <input type="number" name="anio_inicio" class="form-control"
+                       min="1990" max="2030" placeholder="2018"/>
+              </div>
+              <div class="col">
+                <label class="form-label small fw-bold">Año fin</label>
+                <input type="number" name="anio_fin" class="form-control"
+                       min="1990" max="2030" placeholder="2023" id="anioFinEstudio"/>
+              </div>
+            </div>
+            <div class="mb-3 form-check">
+              <input type="checkbox" name="en_curso" value="true" class="form-check-input" id="enCurso"
+                     onchange="document.getElementById('anioFinEstudio').disabled = this.checked"/>
+              <label class="form-check-label small" for="enCurso">En curso actualmente</label>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Descripción</label>
+              <textarea name="descripcion" class="form-control" rows="2"
+                        placeholder="Descripción opcional..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-info text-dark fw-bold w-100">
+              <i class="bi bi-plus me-2"></i>Agregar estudio
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista de estudios -->
+    <div class="col-lg-7">
+      <div class="card bg-dark border-secondary">
+        <div class="card-header border-secondary">
+          <h6 class="mb-0 text-white fw-bold"><i class="bi bi-mortarboard me-2"></i>Formación académica</h6>
+        </div>
+        <div class="card-body p-2">
+          {% if estudios %}
+            {% for est in estudios %}
+            <div class="card bg-secondary bg-opacity-10 border-secondary mb-2">
+              <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <h6 class="text-white mb-0 fw-bold">{{ est.titulo }}</h6>
+                    {% if est.institucion %}
+                    <p class="text-info small mb-1"><i class="bi bi-building me-1"></i>{{ est.institucion }}</p>
+                    {% endif %}
+                    <div class="d-flex gap-2 flex-wrap">
+                      {% if est.nivel %}
+                      <span class="badge bg-info text-dark">{{ est.nivel }}</span>
+                      {% endif %}
+                      {% if est.area %}
+                      <span class="badge bg-secondary">{{ est.area }}</span>
+                      {% endif %}
+                      <span class="badge bg-dark border border-secondary text-muted">
+                        {{ est.anio_inicio or '?' }}
+                        — {% if est.en_curso %}Presente{% else %}{{ est.anio_fin or '?' }}{% endif %}
+                      </span>
+                    </div>
+                    {% if est.descripcion %}
+                    <p class="text-muted small mt-1 mb-0">{{ est.descripcion }}</p>
+                    {% endif %}
+                  </div>
+                  <form method="post" action="/perfil/estudios/eliminar/{{ est.id }}" class="ms-2">
+                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                            onclick="return confirm('¿Eliminar este estudio?')">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="text-center py-4 text-muted">
+              <i class="bi bi-mortarboard fs-1 d-block mb-2"></i>
+              <p class="small">Aún no has agregado estudios.<br>Agrégalos para mejorar tus recomendaciones.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+  {% endif %}
+
+  <!-- ===== TAB: EXPERIENCIA LABORAL ===== -->
+  {% if tab == 'experiencia' %}
+  <div class="row g-3">
+
+    <!-- Formulario agregar experiencia -->
+    <div class="col-lg-5">
+      <div class="card bg-dark border-secondary">
+        <div class="card-header border-secondary">
+          <h6 class="mb-0 text-info fw-bold"><i class="bi bi-plus-circle me-2"></i>Agregar Experiencia</h6>
+        </div>
+        <div class="card-body">
+          <form method="post" action="/perfil/experiencia/agregar">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Cargo / Posición *</label>
+              <input type="text" name="cargo" class="form-control" required
+                     placeholder="Desarrollador Backend Senior"/>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Empresa</label>
+              <input type="text" name="empresa" class="form-control" placeholder="Nombre de la empresa"/>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Modalidad</label>
+              <select name="modalidad" class="form-select">
+                <option value="presencial">Presencial</option>
+                <option value="remoto">Remoto</option>
+                <option value="hibrido">Híbrido</option>
+              </select>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col">
+                <label class="form-label small fw-bold">Mes inicio</label>
+                <select name="mes_inicio" class="form-select">
+                  <option value="">-</option>
+                  {% for m in range(1, 13) %}
+                  <option value="{{ m }}">{{ m }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col">
+                <label class="form-label small fw-bold">Año inicio</label>
+                <input type="number" name="anio_inicio" class="form-control"
+                       min="1990" max="2030" placeholder="2020"/>
+              </div>
+            </div>
+            <div class="mb-3 form-check">
+              <input type="checkbox" name="trabajo_actual" value="true" class="form-check-input"
+                     id="trabajoActual"
+                     onchange="document.getElementById('fechaFinExp').style.display = this.checked ? 'none' : 'block'"/>
+              <label class="form-check-label small" for="trabajoActual">Trabajo actual</label>
+            </div>
+            <div id="fechaFinExp" class="row g-2 mb-3">
+              <div class="col">
+                <label class="form-label small fw-bold">Mes fin</label>
+                <select name="mes_fin" class="form-select">
+                  <option value="">-</option>
+                  {% for m in range(1, 13) %}
+                  <option value="{{ m }}">{{ m }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col">
+                <label class="form-label small fw-bold">Año fin</label>
+                <input type="number" name="anio_fin" class="form-control"
+                       min="1990" max="2030" placeholder="2023"/>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Tecnologías usadas <span class="text-muted">(coma)</span></label>
+              <input type="text" name="tecnologias" class="form-control"
+                     placeholder="Python, Django, PostgreSQL, AWS"/>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Descripción del cargo</label>
+              <textarea name="descripcion" class="form-control" rows="3"
+                        placeholder="Describe tus responsabilidades y logros..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-info text-dark fw-bold w-100">
+              <i class="bi bi-plus me-2"></i>Agregar experiencia
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista de experiencias -->
+    <div class="col-lg-7">
+      <div class="card bg-dark border-secondary">
+        <div class="card-header border-secondary">
+          <h6 class="mb-0 text-white fw-bold"><i class="bi bi-briefcase me-2"></i>Historial laboral</h6>
+        </div>
+        <div class="card-body p-2">
+          {% if experiencia %}
+            {% for exp in experiencia %}
+            <div class="card bg-secondary bg-opacity-10 border-secondary mb-2">
+              <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div class="flex-grow-1">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                      <h6 class="text-white mb-0 fw-bold">{{ exp.cargo }}</h6>
+                      {% if exp.trabajo_actual %}
+                      <span class="badge bg-success">Actual</span>
+                      {% endif %}
+                    </div>
+                    {% if exp.empresa %}
+                    <p class="text-info small mb-1"><i class="bi bi-building me-1"></i>{{ exp.empresa }}</p>
+                    {% endif %}
+                    <div class="d-flex gap-2 flex-wrap mb-1">
+                      <span class="badge bg-dark border border-secondary text-muted">
+                        {% if exp.mes_inicio %}{{ exp.mes_inicio }}/{% endif %}{{ exp.anio_inicio or '?' }}
+                        —
+                        {% if exp.trabajo_actual %}Presente
+                        {% elif exp.anio_fin %}{% if exp.mes_fin %}{{ exp.mes_fin }}/{% endif %}{{ exp.anio_fin }}
+                        {% else %}?{% endif %}
+                      </span>
+                      {% if exp.modalidad %}
+                      <span class="badge bg-secondary">{{ exp.modalidad }}</span>
+                      {% endif %}
+                    </div>
+                    {% if exp.tecnologias %}
+                    <div class="d-flex flex-wrap gap-1 mb-1">
+                      {% for tech in exp.tecnologias %}
+                      <span class="badge tech-badge">{{ tech }}</span>
+                      {% endfor %}
+                    </div>
+                    {% endif %}
+                    {% if exp.descripcion %}
+                    <p class="text-muted small mb-0">{{ exp.descripcion }}</p>
+                    {% endif %}
+                  </div>
+                  <form method="post" action="/perfil/experiencia/eliminar/{{ exp.id }}" class="ms-2">
+                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                            onclick="return confirm('¿Eliminar esta experiencia?')">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="text-center py-4 text-muted">
+              <i class="bi bi-briefcase fs-1 d-block mb-2"></i>
+              <p class="small">Aún no has agregado experiencia laboral.<br>Agrégala para recibir mejores recomendaciones.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+  {% endif %}
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

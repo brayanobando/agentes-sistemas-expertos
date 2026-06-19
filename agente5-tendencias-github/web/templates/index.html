@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Tendencias GitHub — Agente 5</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"/>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a class="navbar-brand" href="/">github-trends-agent</a>
+  <div class="d-flex align-items-center gap-3">
+    <span class="terminal-prompt d-none d-md-inline">
+      ciclos/<span>{{ estado.ciclos }}</span> · repos/<span>{{ estado.total_repos }}</span>
+    </span>
+    <span class="badge {% if estado.en_ejecucion %}bg-warning text-dark{% else %}bg-success{% endif %}">
+      {% if estado.en_ejecucion %}<i class="bi bi-arrow-repeat spin"></i> syncing
+      {% else %}● online{% endif %}
+    </span>
+    <button class="btn-green" onclick="forzarScraping()" style="font-size:0.78rem;padding:0.3rem 0.75rem;">
+      $ sync
+    </button>
+  </div>
+</nav>
+
+<div class="container-fluid px-3 py-3">
+  <div class="row g-3">
+
+    <!-- SIDEBAR -->
+    <div class="col-lg-2 col-md-3">
+
+      <!-- Búsqueda semántica -->
+      <div class="sidebar-card">
+        <div class="sidebar-title">// buscar</div>
+        <form action="/buscar" method="get">
+          <input type="text" name="q" class="form-control mb-2"
+                 placeholder="machine learning python..." required minlength="2"
+                 style="font-size:0.8rem;"/>
+          <button type="submit" class="btn-green w-100">
+            <i class="bi bi-robot me-1"></i>Buscar con IA
+          </button>
+        </form>
+      </div>
+
+      <!-- Filtros -->
+      <div class="sidebar-card">
+        <div class="sidebar-title">// filtros</div>
+        <form method="get" action="/">
+          <div class="mb-2">
+            <label class="form-label" style="font-size:0.72rem;color:var(--muted);">Ordenar por</label>
+            <select name="orden" class="form-select form-select-sm" onchange="this.form.submit()">
+              <option value="estrellas" {% if orden=='estrellas' %}selected{% endif %}>⭐ Más estrellas</option>
+              <option value="reciente"  {% if orden=='reciente' %}selected{% endif %}>🕒 Más recientes</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" style="font-size:0.72rem;color:var(--muted);">Fuente</label>
+            <select name="fuente" class="form-select form-select-sm" onchange="this.form.submit()">
+              <option value="">Todas</option>
+              <option value="search_api"      {% if fuente=='search_api' %}selected{% endif %}>Search API</option>
+              <option value="trending_daily"  {% if fuente=='trending_daily' %}selected{% endif %}>Trending Daily</option>
+              <option value="trending_weekly" {% if fuente=='trending_weekly' %}selected{% endif %}>Trending Weekly</option>
+            </select>
+          </div>
+          {% if lenguaje or fuente %}
+          <a href="/" class="btn-outline-green w-100 text-center mt-1">✕ Reset</a>
+          {% endif %}
+        </form>
+      </div>
+
+      <!-- Lenguajes -->
+      <div class="sidebar-card">
+        <div class="sidebar-title">// lenguajes</div>
+        <a href="/?orden={{ orden }}" class="lang-filter-btn {% if not lenguaje %}active{% endif %} mb-1">
+          <span class="lang-dot" style="background:#8b949e;"></span> Todos
+        </a>
+        {% for lang in lenguajes %}
+        {% set color = colores.get(lang, '#8b949e') %}
+        <a href="/?lenguaje={{ lang }}&orden={{ orden }}"
+           class="lang-filter-btn {% if lenguaje==lang %}active{% endif %}">
+          <span class="lang-dot" style="background:{{ color }};"></span>
+          <span>{{ lang }}</span>
+        </a>
+        {% endfor %}
+      </div>
+
+      <!-- Stats lenguajes -->
+      <div class="sidebar-card">
+        <div class="sidebar-title">// stats</div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <div class="stat-box">
+              <div class="stat-num">{{ stats.total_repos or 0 }}</div>
+              <div class="stat-lbl">repos</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="stat-box">
+              <div class="stat-num" style="color:var(--yellow);">
+                {% if stats.total_estrellas %}
+                  {% if stats.total_estrellas >= 1000000 %}{{ (stats.total_estrellas / 1000000) | round(1) }}M
+                  {% elif stats.total_estrellas >= 1000 %}{{ (stats.total_estrellas / 1000) | round(1) }}k
+                  {% else %}{{ stats.total_estrellas }}{% endif %}
+                {% else %}0{% endif %}
+              </div>
+              <div class="stat-lbl">⭐ total</div>
+            </div>
+          </div>
+        </div>
+        {% for l in stats.por_lenguaje or [] %}
+        {% set color = colores.get(l.lenguaje, '#8b949e') %}
+        {% set maxest = (stats.por_lenguaje[0].total_estrellas or 1) %}
+        <div class="mb-2">
+          <div class="d-flex justify-content-between" style="font-size:0.72rem;">
+            <span style="color:{{ color }};">{{ l.lenguaje }}</span>
+            <span style="color:var(--muted);">{{ l.cantidad }}</span>
+          </div>
+          <div class="lang-bar-bg">
+            <div class="lang-bar-fill" style="background:{{ color }};width:{{ ((l.total_estrellas or 0) / maxest * 100) | round }}%;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+    </div>
+
+    <!-- LISTA DE REPOS -->
+    <div class="col-lg-10 col-md-9">
+
+      <!-- Header -->
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+          <h6 class="mb-0 mono" style="color:var(--green);">
+            {% if lenguaje %}language:{{ lenguaje }}
+            {% elif fuente %}source:{{ fuente }}
+            {% else %}all repositories{% endif %}
+          </h6>
+          <span class="terminal-prompt">sort:{{ orden }} page:{{ pagina }}</span>
+        </div>
+      </div>
+
+      {% if repos %}
+      <div class="d-flex flex-column gap-2">
+        {% for r in repos %}
+        <div class="card p-3">
+          <div class="repo-header">
+            <!-- Info principal -->
+            <div class="flex-grow-1">
+              <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                <a href="{{ r.url }}" target="_blank" class="repo-nombre">
+                  <span class="repo-owner">{{ r.propietario }}/</span>{{ r.nombre }}
+                </a>
+                {% if r.lenguaje %}
+                {% set lcolor = colores.get(r.lenguaje, '#8b949e') %}
+                <span class="d-flex align-items-center gap-1">
+                  <span class="lang-dot" style="background:{{ lcolor }};"></span>
+                  <span class="lang-label">{{ r.lenguaje }}</span>
+                </span>
+                {% endif %}
+                <!-- Fuente -->
+                {% if r.fuente %}
+                {% if 'trending' in r.fuente %}
+                <span class="badge-fuente-trending">📈 trending</span>
+                {% elif 'topic' in r.fuente %}
+                <span class="badge-fuente-topic">🏷 topic</span>
+                {% else %}
+                <span class="badge-fuente-search_api">api</span>
+                {% endif %}
+                {% endif %}
+              </div>
+
+              <!-- Descripción -->
+              {% if r.descripcion %}
+              <p class="repo-desc mb-2">{{ r.descripcion }}</p>
+              {% endif %}
+
+              <!-- Topics -->
+              {% if r.topics %}
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                {% for t in r.topics[:6] %}
+                <span class="badge-topic">{{ t }}</span>
+                {% endfor %}
+              </div>
+              {% endif %}
+
+              <!-- Stats -->
+              <div class="d-flex gap-3 flex-wrap">
+                <span class="stat-icon">
+                  ⭐ <strong>
+                    {% if r.estrellas >= 1000 %}{{ (r.estrellas / 1000) | round(1) }}k
+                    {% else %}{{ r.estrellas }}{% endif %}
+                  </strong>
+                </span>
+                {% if r.forks %}
+                <span class="stat-icon">
+                  <i class="bi bi-share"></i>
+                  <strong style="color:var(--muted);">
+                    {% if r.forks >= 1000 %}{{ (r.forks / 1000) | round(1) }}k
+                    {% else %}{{ r.forks }}{% endif %}
+                  </strong>
+                </span>
+                {% endif %}
+                {% if r.fecha_actualizacion %}
+                <span class="stat-icon">
+                  <i class="bi bi-clock"></i>
+                  <span style="color:var(--muted);">{{ r.fecha_actualizacion }}</span>
+                </span>
+                {% endif %}
+                {% if r.licencia %}
+                <span class="stat-icon">
+                  <i class="bi bi-file-earmark-text"></i>
+                  <span>{{ r.licencia }}</span>
+                </span>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Botón -->
+            <div>
+              <a href="{{ r.url }}" target="_blank" class="btn-outline-green" style="font-size:0.75rem;white-space:nowrap;">
+                <i class="bi bi-github me-1"></i>Ver repo
+              </a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Paginación -->
+      <div class="d-flex gap-2 justify-content-center mt-4">
+        {% if pagina > 1 %}
+        <a href="?pagina={{ pagina-1 }}&lenguaje={{ lenguaje }}&fuente={{ fuente }}&orden={{ orden }}" class="pag-btn">← prev</a>
+        {% endif %}
+        <span class="pag-btn active">{{ pagina }}</span>
+        {% if repos | length == 30 %}
+        <a href="?pagina={{ pagina+1 }}&lenguaje={{ lenguaje }}&fuente={{ fuente }}&orden={{ orden }}" class="pag-btn">next →</a>
+        {% endif %}
+      </div>
+
+      {% else %}
+      <div class="text-center py-5">
+        <div class="mono" style="color:var(--green);font-size:1.2rem;">$ awaiting data...</div>
+        <p class="text-muted small mt-3">El agente está obteniendo repositorios de GitHub.<br>
+          Espera o ejecuta <strong>$ sync</strong> para forzar la actualización.</p>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+async function forzarScraping() {
+  await fetch('/api/scraping/forzar', { method: 'POST' });
+  alert('✅ Sync iniciado. Los repositorios se cargarán en unos minutos.');
+}
+setTimeout(() => location.reload(), 300000);
+</script>
+</body>
+</html>

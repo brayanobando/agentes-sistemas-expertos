@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Buscar: {{ query }}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"/>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="navbar-brand" href="/">github-trends-agent</a>
+  <a href="/" class="btn-outline-green">← volver</a>
+</nav>
+
+<div class="container py-4">
+
+  <div class="sidebar-card mb-4">
+    <form action="/buscar" method="get" class="d-flex gap-2">
+      <input type="text" name="q" class="form-control" value="{{ query }}" required/>
+      <button type="submit" class="btn-green px-4">
+        <i class="bi bi-robot me-1"></i>Buscar
+      </button>
+    </form>
+  </div>
+
+  <h6 class="mono mb-3" style="color:var(--green);">
+    query:"{{ query }}" · {{ resultados | length }} resultados
+  </h6>
+
+  {% if resultados %}
+  <div class="d-flex flex-column gap-2">
+    {% for r in resultados %}
+    <div class="card p-3">
+      <div class="d-flex align-items-start justify-content-between gap-3">
+        <div class="flex-grow-1">
+          <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+            <a href="{{ r.url }}" target="_blank" class="repo-nombre">
+              <span class="repo-owner">{{ r.propietario }}/</span>{{ r.nombre }}
+            </a>
+            {% if r.lenguaje %}
+            {% set lcolor = colores.get(r.lenguaje, '#8b949e') %}
+            <span class="d-flex align-items-center gap-1">
+              <span class="lang-dot" style="background:{{ lcolor }};"></span>
+              <span class="lang-label">{{ r.lenguaje }}</span>
+            </span>
+            {% endif %}
+            {% if r.similitud %}
+            <span style="font-size:0.7rem;color:var(--green);">{{ r.similitud }}% match</span>
+            {% endif %}
+          </div>
+
+          {% if r.similitud %}
+          <div class="sim-bar mb-2" style="width:{{ r.similitud }}%;"></div>
+          {% endif %}
+
+          {% if r.descripcion %}
+          <p class="repo-desc mb-2">{{ r.descripcion }}</p>
+          {% endif %}
+
+          {% if r.topics %}
+          <div class="d-flex flex-wrap gap-1 mb-2">
+            {% for t in r.topics[:5] %}<span class="badge-topic">{{ t }}</span>{% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="d-flex gap-3">
+            <span class="stat-icon">⭐ <strong>
+              {% if r.estrellas >= 1000 %}{{ (r.estrellas / 1000) | round(1) }}k
+              {% else %}{{ r.estrellas }}{% endif %}
+            </strong></span>
+            {% if r.forks %}<span class="stat-icon"><i class="bi bi-share"></i> {{ r.forks }}</span>{% endif %}
+          </div>
+        </div>
+        <a href="{{ r.url }}" target="_blank" class="btn-outline-green" style="font-size:0.75rem;white-space:nowrap;">
+          <i class="bi bi-github me-1"></i>Ver repo
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="text-center py-5">
+    <div class="mono" style="color:var(--muted);">// no results found</div>
+    <p class="text-muted small mt-2">Intenta con otros términos.</p>
+  </div>
+  {% endif %}
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+/* ── Variables ─────────────────────────────────────── */
+:root {
+  --bg: #0f1117;
+  --card-bg: #1a1d27;
+  --border: #2a2d3e;
+  --text: #e2e8f0;
+  --muted: #8892a4;
+  --primary: #4f8ef7;
+  --info: #22d3ee;
+  --success: #34d399;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* ── Cards ─────────────────────────────────────────── */
+.card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+}
+.card-header {
+  background-color: rgba(255,255,255,0.05);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+/* ── Oferta card ───────────────────────────────────── */
+.oferta-card {
+  transition: transform 0.15s, border-color 0.15s;
+}
+.oferta-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+}
+.oferta-titulo {
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.oferta-titulo:hover { color: var(--primary); }
+
+/* ── Badges de tecnología ──────────────────────────── */
+.tech-badge {
+  background-color: #1e3a5f;
+  color: #93c5fd;
+  font-size: 0.72rem;
+  border-radius: 4px;
+  padding: 2px 7px;
+  cursor: pointer;
+  border: 1px solid #2563eb44;
+}
+.tech-badge:hover {
+  background-color: #2563eb;
+  color: #fff;
+}
+
+/* Badges por fuente */
+.badge-fuente-remoteok       { background-color: #1d4ed8; font-size: 0.7rem; }
+.badge-fuente-weworkremotely { background-color: #065f46; font-size: 0.7rem; }
+.badge-fuente-jobicy         { background-color: #7c3aed; font-size: 0.7rem; }
+.badge-fuente-remotive       { background-color: #b45309; font-size: 0.7rem; }
+.badge-fuente-arbeitnow      { background-color: #0e7490; font-size: 0.7rem; }
+.badge-fuente-himalayas      { background-color: #be185d; font-size: 0.7rem; }
+.badge-fuente-findwork          { background-color: #4d7c0f; font-size: 0.7rem; }
+.badge-fuente-getonboard        { background-color: #0f766e; font-size: 0.7rem; }
+.badge-fuente-vacantesdigitales { background-color: #b45309; font-size: 0.7rem; }
+
+/* ── Barra de similitud ────────────────────────────── */
+.similitud-bar-container {
+  width: 80px;
+  height: 6px;
+  background-color: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.similitud-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #22d3ee, #4f8ef7);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+/* ── Spinner rotación ──────────────────────────────── */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { display: inline-block; animation: spin 1s linear infinite; }
+
+/* ── Navbar ────────────────────────────────────────── */
+.navbar { border-bottom: 1px solid var(--border); }
+
+/* ── Formularios ───────────────────────────────────── */
+.form-control, .form-select {
+  background-color: #12151f;
+  border-color: var(--border);
+  color: var(--text);
+}
+.form-control:focus, .form-select:focus {
+  background-color: #12151f;
+  border-color: var(--primary);
+  color: var(--text);
+  box-shadow: 0 0 0 0.2rem rgba(79,142,247,0.25);
+}
+.form-control::placeholder { color: var(--muted); }
+
+/* ── Scrollbar ─────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── Auth pages (login / registro) ─────────────────── */
+body.bg-auth {
+  background: linear-gradient(135deg, #0f1117 0%, #1a1d27 50%, #0d1520 100%);
+  min-height: 100vh;
+}
+body.bg-auth .card {
+  background-color: #1a1d27;
+  border: 1px solid #2a2d3e;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ── Fuente badge genérico ─────────────────────────── */
+[class*="fuente-"] {
+  font-size: 0.7rem;
+  color: #fff;
+}
+.fuente-remoteok        { background-color: #1d4ed8; }
+.fuente-weworkremotely  { background-color: #065f46; }
+.fuente-jobicy          { background-color: #7c3aed; }
+.fuente-remotive        { background-color: #b45309; }
+.fuente-arbeitnow       { background-color: #0e7490; }
+.fuente-himalayas       { background-color: #be185d; }
+.fuente-findwork        { background-color: #4d7c0f; }
+.fuente-getonboard      { background-color: #0f766e; }
+.fuente-vacantesdigitales { background-color: #92400e; }
+
+/* ── Tabs perfil ───────────────────────────────────── */
+.nav-tabs .nav-link {
+  color: var(--muted);
+  border-color: transparent;
+}
+.nav-tabs .nav-link.active {
+  background-color: var(--card-bg);
+  border-color: var(--border) var(--border) var(--card-bg);
+  color: var(--info);
+}
+.nav-tabs .nav-link:hover:not(.active) {
+  color: var(--text);
+  border-color: transparent;
+}

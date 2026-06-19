@@ -1,0 +1,28 @@
+# Variables de entorno (contienen contraseñas)
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+venv/
+env/
+.venv/
+
+# Modelos de IA descargados (pesan mucho)
+sentence_transformers/
+.cache/
+huggingface/
+
+# Base de datos local
+*.sql.bak
+
+# IDE
+.vscode/
+.idea/
+*.swp

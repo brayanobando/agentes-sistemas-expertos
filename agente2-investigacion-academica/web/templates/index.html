@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Asistente de Investigación Académica</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"/>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-light bg-white border-bottom px-4 py-2 shadow-sm">
+  <span class="navbar-brand fw-bold text-primary fs-5">
+    <i class="bi bi-journal-bookmark-fill me-2"></i>Asistente de Investigación Académica
+  </span>
+  <div class="d-flex align-items-center gap-3">
+    <small class="text-muted">
+      {% if estado.ultima_ejecucion %}
+        Actualizado: {{ estado.ultima_ejecucion[:19] | replace("T"," ") }}
+      {% else %}
+        Iniciando...
+      {% endif %}
+    </small>
+    <span class="badge {% if estado.en_ejecucion %}bg-warning text-dark{% else %}bg-success{% endif %}">
+      {% if estado.en_ejecucion %}<i class="bi bi-arrow-repeat spin"></i> Buscando{% else %}<i class="bi bi-check2-circle"></i> En línea{% endif %}
+    </span>
+    <button class="btn btn-sm btn-outline-primary" onclick="forzarCiclo()">
+      <i class="bi bi-arrow-clockwise"></i> Actualizar
+    </button>
+  </div>
+</nav>
+
+<div class="container-fluid px-4 py-3">
+  <div class="row g-3">
+
+    <!-- PANEL IZQUIERDO -->
+    <div class="col-lg-3">
+
+      <!-- Búsqueda semántica IA -->
+      <div class="card mb-3 border-primary shadow-sm">
+        <div class="card-header bg-primary text-white fw-bold">
+          <i class="bi bi-robot"></i> Búsqueda Semántica IA
+        </div>
+        <div class="card-body">
+          <form action="/buscar" method="get">
+            <div class="input-group">
+              <input type="text" name="q" class="form-control"
+                     placeholder="ej: redes neuronales para clasificación de texto..."
+                     required minlength="2"/>
+              <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i></button>
+            </div>
+          </form>
+          <small class="text-muted mt-1 d-block">Busca papers por concepto, no solo por palabra clave</small>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="card mb-3 shadow-sm">
+        <div class="card-header fw-bold text-secondary"><i class="bi bi-funnel"></i> Filtros</div>
+        <div class="card-body">
+          <form method="get" action="/">
+            <div class="mb-2">
+              <label class="form-label small fw-bold text-secondary">Tema</label>
+              <select name="tema" class="form-select form-select-sm">
+                <option value="">Todos</option>
+                {% for t in temas %}
+                <option value="{{ t.nombre }}" {% if tema==t.nombre %}selected{% endif %}>{{ t.nombre }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-bold text-secondary">Fuente</label>
+              <select name="fuente" class="form-select form-select-sm">
+                <option value="">Todas</option>
+                <option value="ArXiv"           {% if fuente=='ArXiv' %}selected{% endif %}>ArXiv</option>
+                <option value="SemanticScholar"  {% if fuente=='SemanticScholar' %}selected{% endif %}>Semantic Scholar</option>
+                <option value="OpenAlex"         {% if fuente=='OpenAlex' %}selected{% endif %}>OpenAlex</option>
+                <option value="CrossRef"         {% if fuente=='CrossRef' %}selected{% endif %}>CrossRef</option>
+                <option value="EuropePMC"        {% if fuente=='EuropePMC' %}selected{% endif %}>Europe PMC</option>
+                <option value="Zenodo"           {% if fuente=='Zenodo' %}selected{% endif %}>Zenodo</option>
+                <option value="DOAJ"             {% if fuente=='DOAJ' %}selected{% endif %}>DOAJ</option>
+                <option value="SciELO"           {% if fuente=='SciELO' %}selected{% endif %}>SciELO</option>
+                <option value="GoogleScholar"    {% if fuente=='GoogleScholar' %}selected{% endif %}>Google Scholar</option>
+                <option value="Redalyc"          {% if fuente=='Redalyc' %}selected{% endif %}>Redalyc</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-bold text-secondary">Año</label>
+              <input type="number" name="anio" class="form-control form-control-sm"
+                     value="{{ anio }}" placeholder="ej: 2024" min="2000" max="2026"/>
+            </div>
+            <button type="submit" class="btn btn-sm btn-primary w-100">Filtrar</button>
+            <a href="/" class="btn btn-sm btn-outline-secondary w-100 mt-1">Limpiar</a>
+          </form>
+        </div>
+      </div>
+
+      <!-- Estadísticas -->
+      <div class="card mb-3 shadow-sm">
+        <div class="card-header fw-bold text-secondary"><i class="bi bi-bar-chart"></i> Estadísticas</div>
+        <div class="card-body p-2">
+          <div class="text-center mb-2">
+            <span class="display-6 fw-bold text-primary">{{ stats.total }}</span>
+            <div class="text-muted small">papers indexados</div>
+          </div>
+          <hr class="my-2"/>
+          <div class="small fw-semibold text-secondary mb-1">Por fuente:</div>
+          {% for f in stats.por_fuente %}
+          <div class="d-flex justify-content-between align-items-center small mb-1">
+            <span class="badge badge-fuente-{{ f.fuente | lower | replace(' ','') }}">{{ f.fuente }}</span>
+            <span class="text-muted">{{ f.n }}</span>
+          </div>
+          {% endfor %}
+          <hr class="my-2"/>
+          <div class="small fw-semibold text-secondary mb-1">Por tema:</div>
+          {% for t in stats.por_tema %}
+          <div class="d-flex justify-content-between small mb-1">
+            <a href="/?tema={{ t.tema }}" class="text-decoration-none text-primary small">{{ t.tema[:22] }}</a>
+            <span class="text-muted">{{ t.n }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Agregar nuevo tema -->
+      <div class="card shadow-sm">
+        <div class="card-header fw-bold text-secondary"><i class="bi bi-plus-circle"></i> Nuevo Tema</div>
+        <div class="card-body">
+          <form method="post" action="/api/temas/agregar">
+            <div class="mb-2">
+              <input type="text" name="nombre" class="form-control form-control-sm"
+                     placeholder="Nombre (ej: Robótica)" required/>
+            </div>
+            <div class="mb-2">
+              <input type="text" name="query" class="form-control form-control-sm"
+                     placeholder="Búsqueda (ej: robotics autonomous)" required/>
+            </div>
+            <button type="submit" class="btn btn-sm btn-success w-100">
+              <i class="bi bi-plus"></i> Agregar
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div><!-- /col izquierdo -->
+
+    <!-- PANEL DERECHO: Lista de papers -->
+    <div class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="mb-0 text-secondary">
+          Mostrando {{ papers|length }} papers
+          {% if tema %} · Tema: <strong class="text-primary">{{ tema }}</strong>{% endif %}
+          {% if fuente %} · Fuente: <strong>{{ fuente }}</strong>{% endif %}
+          {% if anio %} · Año: <strong>{{ anio }}</strong>{% endif %}
+        </h6>
+        <small class="text-muted">Página {{ pagina }}</small>
+      </div>
+
+      {% if papers %}
+        {% for p in papers %}
+        <div class="card paper-card mb-2 shadow-sm">
+          <div class="card-body py-3 px-4">
+
+            <!-- Título -->
+            <div class="d-flex justify-content-between align-items-start">
+              <div class="flex-grow-1 pe-3">
+                <a href="{{ p.url }}" target="_blank"
+                   class="fw-bold text-decoration-none paper-titulo fs-6">
+                  {{ p.titulo }}
+                </a>
+
+                <!-- Autores -->
+                {% if p.autores %}
+                <div class="text-muted small mt-1">
+                  <i class="bi bi-people me-1"></i>
+                  {{ p.autores[:3] | join(", ") }}{% if p.autores|length > 3 %} <em>et al.</em>{% endif %}
+                </div>
+                {% endif %}
+
+                <!-- Meta -->
+                <div class="d-flex flex-wrap gap-2 mt-1 align-items-center">
+                  {% if p.anio %}<span class="badge bg-light text-dark border small">{{ p.anio }}</span>{% endif %}
+                  <span class="badge badge-fuente-{{ p.fuente | lower | replace(' ','') }}">{{ p.fuente }}</span>
+                  <span class="badge bg-light text-primary border small">{{ p.tema }}</span>
+                  {% if p.citas %}<span class="text-muted small"><i class="bi bi-quote"></i> {{ p.citas }} citas</span>{% endif %}
+                  {% if p.journal %}<span class="text-muted small fst-italic">{{ p.journal[:40] }}</span>{% endif %}
+                </div>
+
+                <!-- Resumen -->
+                {% if p.resumen_corto %}
+                <p class="text-muted small mt-2 mb-0 resumen">{{ p.resumen_corto }}{% if p.resumen_corto|length >= 350 %}...{% endif %}</p>
+                {% endif %}
+
+                <!-- Categorías -->
+                {% if p.categorias %}
+                <div class="mt-2">
+                  {% for c in p.categorias[:4] %}
+                  <span class="badge categoria-badge me-1">{{ c }}</span>
+                  {% endfor %}
+                </div>
+                {% endif %}
+              </div>
+
+              <!-- Botones -->
+              <div class="text-end text-nowrap">
+                <div class="d-flex flex-column gap-1">
+                  <a href="{{ p.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-box-arrow-up-right"></i> Ver
+                  </a>
+                  {% if p.url_pdf %}
+                  <a href="{{ p.url_pdf }}" target="_blank" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-file-pdf"></i> PDF
+                  </a>
+                  {% endif %}
+                  {% if p.doi %}
+                  <a href="https://doi.org/{{ p.doi }}" target="_blank" class="btn btn-sm btn-outline-secondary" style="font-size:0.7rem">
+                    DOI
+                  </a>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        {% endfor %}
+
+        <!-- Paginación -->
+        <div class="d-flex gap-2 mt-3">
+          {% if pagina > 1 %}
+          <a href="/?pagina={{ pagina-1 }}&tema={{ tema }}&fuente={{ fuente }}&anio={{ anio }}"
+             class="btn btn-outline-secondary btn-sm">← Anterior</a>
+          {% endif %}
+          <a href="/?pagina={{ pagina+1 }}&tema={{ tema }}&fuente={{ fuente }}&anio={{ anio }}"
+             class="btn btn-outline-primary btn-sm">Siguiente →</a>
+        </div>
+
+      {% else %}
+        <div class="text-center py-5 text-muted">
+          <i class="bi bi-journal-x display-4 text-primary"></i>
+          <p class="mt-2">No hay papers aún. El agente está buscando...</p>
+          <button class="btn btn-primary" onclick="forzarCiclo()">
+            <i class="bi bi-play-fill"></i> Iniciar búsqueda ahora
+          </button>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  setTimeout(() => location.reload(), 5 * 60 * 1000);
+
+  function forzarCiclo() {
+    fetch('/api/ciclo/forzar', {method: 'POST'})
+      .then(r => r.json())
+      .then(d => {
+        alert('✅ ' + d.mensaje + '\nLa página se actualizará en 30 segundos.');
+        setTimeout(() => location.reload(), 30000);
+      });
+  }
+</script>
+</body>
+</html>

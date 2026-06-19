@@ -1,0 +1,283 @@
+/* ══════════════════════════════════════════════════════
+   AGENTE 5 — Tendencias GitHub · Tema Terminal Verde
+   ══════════════════════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  --bg:        #0d1117;
+  --bg2:       #161b22;
+  --card-bg:   #161b22;
+  --border:    #30363d;
+  --text:      #e6edf3;
+  --muted:     #7d8590;
+  --green:     #3fb950;
+  --green-dim: #238636;
+  --green-glow:#3fb95033;
+  --cyan:      #79c0ff;
+  --yellow:    #e3b341;
+  --orange:    #f0883e;
+  --red:       #f85149;
+  --purple:    #bc8cff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+}
+
+code, .mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── Scrollbar ─────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── Navbar ────────────────────────────────── */
+.navbar {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0.55rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.navbar-brand {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--green);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.navbar-brand::before {
+  content: '>';
+  color: var(--muted);
+}
+
+/* ── Terminal prompt ───────────────────────── */
+.terminal-prompt {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.terminal-prompt span { color: var(--green); }
+
+/* ── Cards ─────────────────────────────────── */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.card:hover {
+  border-color: var(--green-dim);
+  box-shadow: 0 0 12px var(--green-glow);
+}
+
+/* ── Repo card ─────────────────────────────── */
+.repo-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+.repo-nombre {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--cyan);
+  text-decoration: none;
+}
+.repo-nombre:hover { color: var(--green); text-decoration: underline; }
+.repo-owner { color: var(--muted); font-weight: 400; }
+.repo-desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── Language dot ──────────────────────────── */
+.lang-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.lang-label { font-size: 0.75rem; color: var(--muted); }
+
+/* ── Stars / Forks ─────────────────────────── */
+.stat-icon {
+  font-size: 0.75rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.stat-icon strong { color: var(--yellow); font-family: 'JetBrains Mono', monospace; }
+
+/* ── Badges ────────────────────────────────── */
+.badge-topic {
+  background: rgba(56,139,253,0.15);
+  color: #79c0ff;
+  border: 1px solid rgba(56,139,253,0.4);
+  font-size: 0.65rem;
+  padding: 1px 7px;
+  border-radius: 20px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.badge-fuente-search_api    { background:#21262d; color:#7d8590; font-size:0.65rem; padding:2px 6px; border-radius:4px; border:1px solid #30363d; }
+.badge-fuente-trending      { background:#3fb95022; color:#3fb950; font-size:0.65rem; padding:2px 6px; border-radius:4px; border:1px solid #3fb95055; }
+.badge-fuente-topic         { background:#bc8cff22; color:#bc8cff; font-size:0.65rem; padding:2px 6px; border-radius:4px; border:1px solid #bc8cff55; }
+
+/* ── Sidebar ───────────────────────────────── */
+.sidebar-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+.sidebar-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--green);
+  margin-bottom: 0.75rem;
+}
+
+/* ── Formularios ───────────────────────────── */
+.form-control, .form-select {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+.form-control:focus, .form-select:focus {
+  background: var(--bg);
+  border-color: var(--green-dim);
+  color: var(--text);
+  box-shadow: 0 0 0 3px var(--green-glow);
+}
+.form-control::placeholder { color: var(--muted); }
+
+/* ── Botones ───────────────────────────────── */
+.btn-green {
+  background: var(--green-dim);
+  color: #fff;
+  border: none;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 0.4rem 1rem;
+  cursor: pointer;
+  font-size: 0.82rem;
+  transition: background 0.15s;
+}
+.btn-green:hover { background: var(--green); color: #000; }
+.btn-outline-green {
+  background: transparent;
+  color: var(--green);
+  border: 1px solid var(--green-dim);
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 0.35rem 0.9rem;
+  cursor: pointer;
+  font-size: 0.82rem;
+  text-decoration: none;
+  display: inline-block;
+  transition: all 0.15s;
+}
+.btn-outline-green:hover { background: var(--green-dim); color: #fff; }
+
+/* ── Stats ─────────────────────────────────── */
+.stat-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 0.5rem;
+  text-align: center;
+}
+.stat-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--green);
+}
+.stat-lbl { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; }
+
+/* ── Lang bar ──────────────────────────────── */
+.lang-bar-bg {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 3px;
+}
+.lang-bar-fill { height: 100%; border-radius: 2px; }
+
+/* ── Similitud ─────────────────────────────── */
+.sim-bar {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--green), var(--cyan));
+}
+
+/* ── Spinner ───────────────────────────────── */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { display: inline-block; animation: spin 1s linear infinite; }
+
+/* ── Paginación ────────────────────────────── */
+.pag-btn {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-family: 'JetBrains Mono', monospace;
+  transition: border-color 0.15s;
+}
+.pag-btn:hover { border-color: var(--green-dim); color: var(--green); }
+.pag-btn.active { background: var(--green-dim); color: #fff; border-color: var(--green-dim); }
+
+/* ── Filtro lenguaje active ────────────────── */
+.lang-filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 5px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--muted);
+  transition: background 0.1s, color 0.1s;
+  border: 1px solid transparent;
+}
+.lang-filter-btn:hover, .lang-filter-btn.active {
+  background: var(--bg);
+  color: var(--text);
+  border-color: var(--border);
+}
+.lang-filter-btn.active { color: var(--green); border-color: var(--green-dim); }

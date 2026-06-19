@@ -1,0 +1,243 @@
+/* ══════════════════════════════════════════════════════
+   AGENTE 4 — Rastreador de Precios · Tema Ámbar/Naranja
+   ══════════════════════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg:          #0f0e0c;
+  --bg2:         #1a1710;
+  --card-bg:     #1f1d14;
+  --border:      #2e2b1e;
+  --text:        #f0e8d8;
+  --muted:       #8a8070;
+  --amber:       #f59e0b;
+  --amber-light: #fcd34d;
+  --amber-dark:  #b45309;
+  --orange:      #ea580c;
+  --green:       #22c55e;
+  --red:         #ef4444;
+  --blue:        #3b82f6;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+}
+
+/* ── Scrollbar ─────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── Navbar ────────────────────────────────── */
+.navbar {
+  background: linear-gradient(90deg, #1a1505, #241d08);
+  border-bottom: 2px solid var(--amber-dark);
+  padding: 0.6rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.navbar-brand {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--amber);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.navbar-brand span { font-size: 1.3rem; }
+
+/* ── Cards ─────────────────────────────────── */
+.card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--amber-dark);
+  box-shadow: 0 6px 24px rgba(245,158,11,0.12);
+}
+
+/* ── Producto card ─────────────────────────── */
+.producto-img {
+  width: 100%;
+  height: 180px;
+  object-fit: contain;
+  background: #161410;
+  padding: 0.5rem;
+}
+.producto-img-placeholder {
+  width: 100%;
+  height: 180px;
+  background: linear-gradient(135deg, #1f1d14, #2a2510);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+}
+.producto-body { padding: 0.75rem; }
+.producto-nombre {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.6em;
+  margin-bottom: 0.5rem;
+}
+.precio-actual {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--amber);
+}
+.precio-original {
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.precio-cambio-baja {
+  font-size: 0.72rem;
+  color: var(--green);
+  font-weight: 600;
+}
+.precio-cambio-alza {
+  font-size: 0.72rem;
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* ── Badges ────────────────────────────────── */
+.badge-descuento {
+  background: var(--orange);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+/* ── Badges tiendas VTEX ──────────────────────────── */
+.badge-tienda-éxito        { background: #e11d48; color: #fff; font-size: 0.65rem; font-weight:700; padding: 2px 7px; border-radius:4px; }
+.badge-tienda-exito        { background: #e11d48; color: #fff; font-size: 0.65rem; font-weight:700; padding: 2px 7px; border-radius:4px; }
+.badge-tienda-carulla      { background: #15803d; color: #fff; font-size: 0.65rem; font-weight:700; padding: 2px 7px; border-radius:4px; }
+.badge-tienda-panamericana { background: #7c3aed; color: #fff; font-size: 0.65rem; font-weight:700; padding: 2px 7px; border-radius:4px; }
+.badge-tienda-olímpica     { background: #0f766e; color: #fff; font-size: 0.65rem; font-weight:700; padding: 2px 7px; border-radius:4px; }
+.badge-tienda-olimpica     { background: #0f766e; color: #fff; font-size: 0.65rem; font-weight:700; padding: 2px 7px; border-radius:4px; }
+.badge-tienda-colsubsidio  { background: #b45309; color: #fff; font-size: 0.65rem; font-weight:700; padding: 2px 7px; border-radius:4px; }
+.badge-tienda-locatel      { background: #0369a1; color: #fff; font-size: 0.65rem; font-weight:700; padding: 2px 7px; border-radius:4px; }
+.badge-tienda-easy         { background: #4d7c0f; color: #fff; font-size: 0.65rem; font-weight:700; padding: 2px 7px; border-radius:4px; }
+.badge-usado { background: #374151; color: #9ca3af; font-size:0.65rem; padding: 2px 6px; border-radius:4px; }
+
+/* ── Sidebar ───────────────────────────────── */
+.sidebar-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+.sidebar-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--amber);
+  margin-bottom: 0.75rem;
+}
+
+/* ── Formularios ───────────────────────────── */
+.form-control, .form-select {
+  background-color: #161410;
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 7px;
+  font-size: 0.875rem;
+}
+.form-control:focus, .form-select:focus {
+  background-color: #161410;
+  border-color: var(--amber);
+  color: var(--text);
+  box-shadow: 0 0 0 0.2rem rgba(245,158,11,0.2);
+}
+.form-control::placeholder { color: var(--muted); }
+
+/* ── Botones ───────────────────────────────── */
+.btn-amber {
+  background: var(--amber);
+  color: #111;
+  border: none;
+  font-weight: 700;
+  border-radius: 7px;
+  padding: 0.4rem 1rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-amber:hover { background: var(--amber-light); color: #111; }
+.btn-outline-amber {
+  background: transparent;
+  color: var(--amber);
+  border: 1px solid var(--amber);
+  font-weight: 600;
+  border-radius: 7px;
+  padding: 0.35rem 0.9rem;
+  cursor: pointer;
+  font-size: 0.82rem;
+  transition: all 0.15s;
+  text-decoration: none;
+  display: inline-block;
+}
+.btn-outline-amber:hover { background: var(--amber); color: #111; }
+
+/* ── Stats bar ─────────────────────────────── */
+.stat-box {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  text-align: center;
+}
+.stat-num { font-size: 1.4rem; font-weight: 700; color: var(--amber); }
+.stat-lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+
+/* ── Barra similitud ───────────────────────── */
+.sim-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--amber), var(--orange));
+}
+
+/* ── Spinner ───────────────────────────────── */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { display: inline-block; animation: spin 1s linear infinite; }
+
+/* ── Historial modal ───────────────────────── */
+.historial-row { display: flex; justify-content: space-between; padding: 0.3rem 0; border-bottom: 1px solid var(--border); font-size: 0.8rem; }
+.historial-row:last-child { border-bottom: none; }
+
+/* ── Paginación ────────────────────────────── */
+.pag-btn {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 0.82rem;
+  transition: border-color 0.15s;
+}
+.pag-btn:hover { border-color: var(--amber); color: var(--amber); }
+.pag-btn.active { background: var(--amber); color: #111; border-color: var(--amber); font-weight: 700; }

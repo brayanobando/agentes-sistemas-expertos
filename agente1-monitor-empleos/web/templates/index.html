@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Monitor de Empleos Tech</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"/>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-dark bg-dark px-4 py-2">
+  <span class="navbar-brand fw-bold fs-5">
+    <i class="bi bi-search-heart-fill text-info me-2"></i>Monitor de Empleos Tech
+  </span>
+  <div class="d-flex align-items-center gap-3">
+    <span class="text-muted small d-none d-md-inline">
+      {% if estado.ultima_ejecucion %}
+        Última actualización: {{ estado.ultima_ejecucion[:19] | replace("T"," ") }}
+      {% else %}
+        Cargando datos...
+      {% endif %}
+    </span>
+    <span class="badge {% if estado.en_ejecucion %}bg-warning text-dark{% else %}bg-success{% endif %}">
+      {% if estado.en_ejecucion %}<i class="bi bi-arrow-repeat spin"></i> Actualizando{% else %}<i class="bi bi-check-circle"></i> En línea{% endif %}
+    </span>
+    <button class="btn btn-sm btn-outline-info" onclick="forzarScraping()">
+      <i class="bi bi-arrow-clockwise"></i> Actualizar ahora
+    </button>
+    <!-- Usuario -->
+    {% if usuario %}
+    <div class="dropdown">
+      <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+        {% if usuario.foto_url %}
+          <img src="{{ usuario.foto_url }}" width="20" height="20" class="rounded-circle me-1"/>
+        {% else %}
+          <i class="bi bi-person-circle me-1"></i>
+        {% endif %}
+        {{ usuario.nombre }}
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark">
+        <li><a class="dropdown-item" href="/mis-ofertas"><i class="bi bi-stars me-2"></i>Mis Recomendaciones</a></li>
+        <li><a class="dropdown-item" href="/perfil"><i class="bi bi-person me-2"></i>Mi Perfil</a></li>
+        <li><hr class="dropdown-divider"/></li>
+        <li><a class="dropdown-item text-danger" href="/auth/logout"><i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</a></li>
+      </ul>
+    </div>
+    {% else %}
+    <a href="/auth/login" class="btn btn-sm btn-outline-light">
+      <i class="bi bi-box-arrow-in-right me-1"></i>Iniciar sesión
+    </a>
+    <a href="/auth/registro" class="btn btn-sm btn-info text-dark fw-bold">
+      <i class="bi bi-person-plus me-1"></i>Crear cuenta
+    </a>
+    {% endif %}
+  </div>
+</nav>
+
+<div class="container-fluid px-4 py-3">
+  <div class="row g-3">
+
+    <!-- PANEL IZQUIERDO: Estadísticas -->
+    <div class="col-lg-3">
+
+      <!-- Buscador semántico -->
+      <div class="card mb-3 border-info">
+        <div class="card-header bg-info text-dark fw-bold">
+          <i class="bi bi-robot"></i> Búsqueda Semántica IA
+        </div>
+        <div class="card-body">
+          <form action="/buscar" method="get">
+            <div class="input-group">
+              <input type="text" name="q" class="form-control"
+                     placeholder="ej: trabajo con Python y machine learning..."
+                     required minlength="2"/>
+              <button class="btn btn-info" type="submit"><i class="bi bi-search"></i></button>
+            </div>
+          </form>
+          <small class="text-muted mt-1 d-block">Busca en lenguaje natural usando IA vectorial</small>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="card mb-3">
+        <div class="card-header fw-bold"><i class="bi bi-funnel"></i> Filtros</div>
+        <div class="card-body">
+          <form method="get" action="/">
+            <div class="mb-2">
+              <label class="form-label small fw-bold">Fuente</label>
+              <select name="fuente" class="form-select form-select-sm">
+                <option value="">Todas</option>
+                <option value="RemoteOK"       {% if fuente=='RemoteOK' %}selected{% endif %}>RemoteOK</option>
+                <option value="WeWorkRemotely" {% if fuente=='WeWorkRemotely' %}selected{% endif %}>WeWorkRemotely</option>
+                <option value="Jobicy"         {% if fuente=='Jobicy' %}selected{% endif %}>Jobicy</option>
+                <option value="Remotive"       {% if fuente=='Remotive' %}selected{% endif %}>Remotive</option>
+                <option value="Arbeitnow"      {% if fuente=='Arbeitnow' %}selected{% endif %}>Arbeitnow</option>
+                <option value="Himalayas"      {% if fuente=='Himalayas' %}selected{% endif %}>Himalayas</option>
+                <option value="FindWork"          {% if fuente=='FindWork' %}selected{% endif %}>FindWork</option>
+                <option value="GetOnBoard"        {% if fuente=='GetOnBoard' %}selected{% endif %}>Get on Board</option>
+                <option value="VacantesDigitales" {% if fuente=='VacantesDigitales' %}selected{% endif %}>Vacantes Digitales</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-bold">Modalidad</label>
+              <select name="modalidad" class="form-select form-select-sm">
+                <option value="">Todas</option>
+                <option value="remoto"      {% if modalidad=='remoto' %}selected{% endif %}>Remoto</option>
+                <option value="presencial"  {% if modalidad=='presencial' %}selected{% endif %}>Presencial</option>
+                <option value="híbrido"     {% if modalidad=='híbrido' %}selected{% endif %}>Híbrido</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-sm btn-primary w-100">Filtrar</button>
+            <a href="/" class="btn btn-sm btn-outline-secondary w-100 mt-1">Limpiar</a>
+          </form>
+        </div>
+      </div>
+
+      <!-- Estadísticas -->
+      <div class="card mb-3">
+        <div class="card-header fw-bold"><i class="bi bi-bar-chart"></i> Estadísticas</div>
+        <div class="card-body p-2">
+          <div class="text-center mb-2">
+            <span class="display-6 fw-bold text-primary">{{ stats.total }}</span>
+            <div class="text-muted small">ofertas activas</div>
+          </div>
+          <hr class="my-2"/>
+          <div class="small fw-bold mb-1">Por fuente:</div>
+          {% for f in stats.por_fuente %}
+          <div class="d-flex justify-content-between small mb-1">
+            <span>{{ f.fuente }}</span>
+            <span class="badge bg-secondary">{{ f.cantidad }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Top tecnologías -->
+      <div class="card">
+        <div class="card-header fw-bold"><i class="bi bi-tags"></i> Top Tecnologías</div>
+        <div class="card-body p-2">
+          {% for t in stats.top_tecnologias %}
+          <a href="/?tecnologia={{ t.tech }}" class="badge tech-badge me-1 mb-1 text-decoration-none">
+            {{ t.tech }} <span class="text-white-50">({{ t.cantidad }})</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div><!-- /col izquierdo -->
+
+    <!-- PANEL DERECHO: Lista de ofertas -->
+    <div class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="mb-0 text-muted">
+          Mostrando {{ ofertas|length }} ofertas
+          {% if fuente %} · Fuente: <strong>{{ fuente }}</strong>{% endif %}
+          {% if tecnologia %} · Tech: <strong>{{ tecnologia }}</strong>{% endif %}
+        </h6>
+        <small class="text-muted">Página {{ pagina }}</small>
+      </div>
+
+      {% if ofertas %}
+        {% for o in ofertas %}
+        <div class="card oferta-card mb-2">
+          <div class="card-body py-2 px-3">
+            <div class="d-flex justify-content-between align-items-start">
+              <div class="flex-grow-1">
+                <a href="{{ o.url_oferta }}" target="_blank" class="fw-bold text-decoration-none oferta-titulo">
+                  {{ o.titulo }}
+                </a>
+                <div class="text-muted small mt-1">
+                  <i class="bi bi-building me-1"></i>{{ o.empresa }}
+                  <span class="mx-2">·</span>
+                  <i class="bi bi-geo-alt me-1"></i>{{ o.ubicacion }}
+                  <span class="mx-2">·</span>
+                  <span class="badge badge-fuente-{{ o.fuente | lower | replace(' ','') }}">{{ o.fuente }}</span>
+                </div>
+                <div class="mt-1">
+                  {% if o.tecnologias %}
+                    {% for t in o.tecnologias[:8] %}
+                    <a href="/?tecnologia={{ t }}" class="badge tech-badge me-1 text-decoration-none">{{ t }}</a>
+                    {% endfor %}
+                  {% endif %}
+                </div>
+              </div>
+              <div class="text-end ms-3 text-nowrap">
+                {% if o.salario_min %}
+                  <div class="text-success fw-bold small">
+                    ${{ "{:,}".format(o.salario_min) }}
+                    {% if o.salario_max %} – ${{ "{:,}".format(o.salario_max) }}{% endif %}
+                    <span class="text-muted fw-normal">/año</span>
+                  </div>
+                {% endif %}
+                <div class="text-muted small mt-1">{{ o.fecha_publicacion or o.fecha_scraped }}</div>
+                <a href="{{ o.url_oferta }}" target="_blank" class="btn btn-sm btn-outline-primary mt-1">
+                  Ver oferta <i class="bi bi-box-arrow-up-right"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+
+        <!-- Paginación -->
+        <div class="d-flex gap-2 mt-3">
+          {% if pagina > 1 %}
+          <a href="/?pagina={{ pagina-1 }}&fuente={{ fuente }}&modalidad={{ modalidad }}&tecnologia={{ tecnologia }}"
+             class="btn btn-outline-secondary btn-sm">← Anterior</a>
+          {% endif %}
+          <a href="/?pagina={{ pagina+1 }}&fuente={{ fuente }}&modalidad={{ modalidad }}&tecnologia={{ tecnologia }}"
+             class="btn btn-outline-primary btn-sm">Siguiente →</a>
+        </div>
+
+      {% else %}
+        <div class="text-center py-5 text-muted">
+          <i class="bi bi-inbox display-4"></i>
+          <p class="mt-2">No hay ofertas aún. El agente está recopilando datos...</p>
+          <button class="btn btn-primary" onclick="forzarScraping()">
+            <i class="bi bi-play-fill"></i> Iniciar scraping ahora
+          </button>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Auto-refresh cada 5 minutos
+  setTimeout(() => location.reload(), 5 * 60 * 1000);
+
+  // Forzar scraping manual
+  function forzarScraping() {
+    fetch('/api/scraping/forzar', {method: 'POST'})
+      .then(r => r.json())
+      .then(d => {
+        alert('✅ ' + d.mensaje + '\nLa página se actualizará en 30 segundos.');
+        setTimeout(() => location.reload(), 30000);
+      })
+      .catch(e => alert('Error: ' + e));
+  }
+</script>
+</body>
+</html>

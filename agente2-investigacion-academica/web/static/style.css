@@ -1,0 +1,94 @@
+/* ── Variables ─────────────────────────────────── */
+:root {
+  --primary: #2563eb;
+  --light-bg: #f8fafc;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --muted: #64748b;
+}
+
+body {
+  background-color: var(--light-bg);
+  color: var(--text);
+  font-family: 'Segoe UI', 'Georgia', serif;
+}
+
+/* ── Cards ─────────────────────────────────────── */
+.card {
+  border-color: var(--border);
+  border-radius: 8px;
+}
+.card-header {
+  background-color: #f1f5f9;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+/* ── Paper card ────────────────────────────────── */
+.paper-card {
+  transition: box-shadow 0.2s, border-color 0.2s;
+  border-left: 3px solid transparent;
+}
+.paper-card:hover {
+  box-shadow: 0 4px 12px rgba(37,99,235,0.12) !important;
+  border-left-color: var(--primary);
+}
+.paper-titulo {
+  color: var(--primary);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+.paper-titulo:hover { text-decoration: underline !important; }
+
+.resumen {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ── Badges de fuente ──────────────────────────── */
+.badge-fuente-arxiv           { background-color: #b91c1c; color: #fff; font-size: 0.7rem; }
+.badge-fuente-semanticscholar { background-color: #1d4ed8; color: #fff; font-size: 0.7rem; }
+.badge-fuente-openalex        { background-color: #0e7490; color: #fff; font-size: 0.7rem; }
+.badge-fuente-crossref        { background-color: #b45309; color: #fff; font-size: 0.7rem; }
+.badge-fuente-europepmc       { background-color: #065f46; color: #fff; font-size: 0.7rem; }
+.badge-fuente-zenodo          { background-color: #6d28d9; color: #fff; font-size: 0.7rem; }
+.badge-fuente-doaj            { background-color: #0369a1; color: #fff; font-size: 0.7rem; }
+.badge-fuente-scielo          { background-color: #be185d; color: #fff; font-size: 0.7rem; }
+.badge-fuente-googlescholar   { background-color: #374151; color: #fff; font-size: 0.7rem; }
+.badge-fuente-redalyc         { background-color: #92400e; color: #fff; font-size: 0.7rem; }
+
+/* ── Badge categoría ───────────────────────────── */
+.categoria-badge {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  font-size: 0.7rem;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+/* ── Barra de similitud ────────────────────────── */
+.similitud-bar-container {
+  width: 100px;
+  height: 7px;
+  background-color: #e2e8f0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.similitud-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #2563eb, #10b981);
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+/* ── Spinner ───────────────────────────────────── */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { display: inline-block; animation: spin 1s linear infinite; }
+
+/* ── Forms ─────────────────────────────────────── */
+.form-control:focus, .form-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 0.2rem rgba(37,99,235,0.15);
+}
